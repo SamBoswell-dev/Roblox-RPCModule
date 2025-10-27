@@ -2,6 +2,7 @@
 local Networker = {}
 Networker.__index = Networker
 
+-- Register remotes here
 Networker.REMOTES = {
 	SAY_HELLO = "SayHello",
 	SAY_GOODBYE = "SayGoodbye",
@@ -57,7 +58,15 @@ function Networker:FireClient(eventName: string, player: Player, ...: any)
 	event:FireClient(player, ...)
 end
 
-function Networker:OnClientEvent() end
+function Networker:OnClientEvent(eventName: string, callback: (...any) -> ()): RBXScriptConnection
+	local event: RemoteEvent = self._events[eventName]
+
+	if not event then
+		error(`{eventName} is not a registered event.`)
+	end
+
+	return event.OnClientEvent:Connect(callback)
+end
 
 function Networker:OnServerEvent(eventName: string, callback: (Player, ...any) -> ()): RBXScriptConnection
 	local event: RemoteEvent = self._events[eventName]
